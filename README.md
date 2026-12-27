@@ -74,6 +74,7 @@ enterprise software development.
 
 ## 📂 Proposed Repository Structure
 
+```text
 NovaCRM/
 ├── frontend/
 ├── backend/
@@ -87,6 +88,9 @@ NovaCRM/
 ├── CODE_OF_CONDUCT.md
 ├── SECURITY.md
 └── LICENSE
+```
+
+
 
 ## 🤝 Open Source Contributions
 
