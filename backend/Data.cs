@@ -5,6 +5,7 @@ using System.ComponentModel.DataAnnotations;
 
 public sealed class CrmDb(DbContextOptions<CrmDb> options) : IdentityDbContext<IdentityUser>(options)
 {
+    public DbSet<Grant> Grants => Set<Grant>();
     public DbSet<Activity> History => Set<Activity>();
     public DbSet<Entry> Entries => Set<Entry>();
 }

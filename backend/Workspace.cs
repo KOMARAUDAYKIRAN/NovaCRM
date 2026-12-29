@@ -19,6 +19,14 @@ public static class Workspace
         await db.Database.EnsureCreatedAsync();
         await using var tx = await db.Database.BeginTransactionAsync();
         await db.Database.ExecuteSqlRawAsync("""
+            CREATE TABLE IF NOT EXISTS "Grants" ("RecordId" uuid NOT NULL, "Member" text NOT NULL,
+              "Comment" boolean NOT NULL, PRIMARY KEY ("RecordId","Member"));
+            DO $$ BEGIN
+              IF NOT EXISTS (SELECT FROM pg_constraint WHERE conname='crm_grant_fk' AND conrelid='"Grants"'::regclass) THEN
+                ALTER TABLE "Grants" ADD CONSTRAINT crm_grant_fk FOREIGN KEY ("RecordId") REFERENCES "Entries" ("Id") ON DELETE CASCADE;
+              END IF;
+            END $$;
+            CREATE INDEX IF NOT EXISTS crm_member ON "Grants" ("Member");
             ALTER TABLE "Entries" ADD COLUMN IF NOT EXISTS "AccountId" uuid;
             DO $$ BEGIN
               IF NOT EXISTS (SELECT FROM pg_constraint WHERE conname='crm_account_fk'
@@ -40,6 +48,7 @@ public static class Workspace
                 item:=NEW;
                 IF TG_OP='INSERT' THEN label:='Created';
                 ELSIF OLD."Kind"<>NEW."Kind" THEN label:='Converted lead to opportunity';
+                  DELETE FROM "Grants" WHERE "RecordId"=NEW."Id";
                 ELSIF OLD."Stage" IS DISTINCT FROM NEW."Stage" THEN
                   label:=concat('Stage changed from ',OLD."Stage",' to ',NEW."Stage");
                 ELSE label:='Updated'; END IF;

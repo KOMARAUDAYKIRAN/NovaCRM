@@ -20,6 +20,7 @@ builder.Services.ConfigureApplicationCookie(o =>
     o.Events.OnRedirectToAccessDenied = c => { c.Response.StatusCode = 403; return Task.CompletedTask; };
 });
 builder.Services.AddAuthorization();
+builder.Services.AddHttpClient("advice", client => client.Timeout = TimeSpan.FromSeconds(20)).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = 429;
@@ -80,8 +81,10 @@ var api = app.MapGroup("/api").RequireAuthorization(policy =>
         context.User.IsInRole("Editor") ||
         context.Resource is HttpContext http && HttpMethods.IsGet(http.Request.Method)));
 app.MapPost("/api/logout", async (SignInManager<IdentityUser> signIn) => await signIn.SignOutAsync()).RequireAuthorization();
-api.MapGet("/me", (ClaimsPrincipal user) => new { email = user.Identity!.Name, canEdit = user.IsInRole("Editor") });
+api.MapGet("/me", (ClaimsPrincipal user, IConfiguration config) => new { ai = !string.IsNullOrWhiteSpace(config["CRM_AI_URL"]) && !string.IsNullOrWhiteSpace(config["CRM_AI_MODEL"]), memberId = Records.Owner(user), email = user.Identity!.Name, canEdit = user.IsInRole("Editor") });
 Records.Map(api);
 Sales.Map(api);
 Workspace.Map(api);
+Sharing.Map(api);
+Insights.Map(api);
 app.Run();

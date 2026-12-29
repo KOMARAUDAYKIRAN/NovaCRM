@@ -20,6 +20,9 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       CRM_VIEWERS: "${CRM_VIEWERS:-}"
+      CRM_AI_URL: "${CRM_AI_URL:-}"
+      CRM_AI_MODEL: "${CRM_AI_MODEL:-}"
+      CRM_AI_KEY: "${CRM_AI_KEY:-}"
       ASPNETCORE_HTTP_PORTS: "8080"
       ConnectionStrings__Crm: "Host=db;Database=nova;Username=nova;Password=${DB_PASSWORD}"
     ports: ["127.0.0.1:8080:8080"]

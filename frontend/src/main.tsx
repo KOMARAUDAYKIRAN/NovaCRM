@@ -1,3 +1,4 @@
+import {Insights,RecordTools,Team} from "./Insights"
 import React, { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import './style.css'
@@ -24,7 +25,8 @@ function App(){
   const [kind,select]=useState('dashboard'), [q,search]=useState(''), [page,go]=useState(1)
   const [write,allow]=useState(false),[accounts,link]=useState<Row[]>([])
   const [timeline,inspect]=useState<Row>()
-  function session(x:{email:string,canEdit:boolean}){allow(x.canEdit);setUser(x.email)}
+  const [member,identify]=useState('')
+  function session(x:{email:string,canEdit:boolean,memberId:string}){identify(x.memberId);allow(x.canEdit);setUser(x.email)}
   const [summary,setSummary]=useState<Bucket[]>()
   const [result,show]=useState<{total:number,items:Row[]}>(), [version,refresh]=useState(0)
   const [draft,edit]=useState<Row>(), [busy,lock]=useState(false)
@@ -34,7 +36,7 @@ function App(){
     let current=true
     show(undefined)
     setSummary(undefined)
-    if(kind==='activity')return
+    if(['activity','team','insights'].includes(kind))return
     if(kind==='contacts')allRows('accounts').then(a=>{if(current)link(a)}).catch(e=>{if(current)warn(e.message)})
     if(kind==='pipeline'){
       allRows('opportunities').then(items=>{if(current)show({items,total:items.length})}).catch(e=>{if(current)warn(e.message)})
@@ -87,9 +89,9 @@ function App(){
     </form></main>
   return <main>
     <header><strong>✦ NovaCRM</strong><span>{user} · {write?'Editor':'Viewer'}</span><button className="plain" onClick={()=>run(async()=>{await request('logout','POST');location.reload()})}>Sign out</button></header>
-    <nav>{['dashboard',...kinds,'pipeline','activity'].map(k=><button key={k} className={kind===k?'':'plain'} disabled={busy} onClick={()=>openModule(k)}>{k}</button>)}</nav>
+    <nav>{['dashboard',...kinds,'pipeline','activity','insights','team'].map(k=><button key={k} className={kind===k?'':'plain'} disabled={busy} onClick={()=>openModule(k)}>{k}</button>)}</nav>
     {alert}
-    {kind==='activity' ? <><h1>Recent activity</h1><History write={write}/></> :
+    {kind==='insights' ? <Insights/> : kind==='team' ? <Team member={member} write={write}/> : kind==='activity' ? <><h1>Recent activity</h1><History write={write}/></> :
     kind==='pipeline' ? <><h1>Sales pipeline</h1>{result && <Board rows={result.items} write={write && !busy} move={(r,stage)=>run(async()=>{
       await request('opportunities/'+r.id,'PUT',{...r,stage})
       refresh(v=>v+1)
@@ -99,7 +101,7 @@ function App(){
     {write && <button onClick={()=>{inspect(undefined);edit({name:'',company:'',email:'',stage:stages[kind]?.[0]||'',amount:0})}}>+ Add record</button>}</section>
     <Transfer key={kind} kind={kind} q={q} write={write} refresh={()=>{search('');go(1);refresh(v=>v+1)}}/>
     {timeline && <><section><h2>{timeline.name}</h2><button onClick={()=>inspect(undefined)}>Close</button></section>
-      <History key={timeline.id} id={timeline.id} write={write}/></>}
+      <RecordTools key={'tools'+timeline.id} row={timeline} write={write}/><History key={timeline.id} id={timeline.id} write={write}/></>}
     {draft && <form key={draft.id||'new'} onSubmit={e=>{
       e.preventDefault()
       const data=Object.fromEntries(new FormData(e.currentTarget))

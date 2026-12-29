@@ -30,3 +30,12 @@ Contacts accept an optional accountId belonging to the same user. Unlink contact
 GET /api/history optionally accepts recordId and returns the latest 100 user events. POST /api/history/{id} accepts a text note up to 500 characters. Database triggers record creates, conversions, edits and deletes from this upgrade onward. Names and notes persist after deletion. This log is not tamper-proof. Use fictional data.
 
 Export downloads all filtered pages. Import expects a UTF-8 CSV with name and optional email, company, stage, amount and accountId columns. Include a valid stage for leads and opportunities. Linked IDs must exist in your account. Imports create new records including duplicates, up to 500 rows per batch. The browser limits files to 1 MB. POST /api/{kind}/import accepts a JSON array and commits the batch together. Formula-like values may be prefixed on export.
+
+## Insights and team access
+Insights ranks active leads by stage (10 New, 35 Contacted, 60 Qualified), email presence (20), company (10) and edits in the last seven days (10). Stale means at least 14 days without a record edit. Notes do not reset this clock. Duplicate flags use nonblank email equality ignoring case and outer spaces. Shared records are excluded. Win rate divides won deals by won plus lost.
+
+For optional AI advice configure CRM_AI_URL as a trusted HTTPS chat completions endpoint, CRM_AI_MODEL and optionally CRM_AI_KEY in .env. Recreate the app container. Open a record's History and select Get AI assessment. After confirmation the backend sends only type, stage, presence flags and edit age. Responses are advisory plain text. No mail, edits or automatic requests. Provider charges may apply. Never commit keys. Test with fictional records.
+
+To share, verify the recipient's Team member ID with them directly. In History select Share record and enter that ID. Read access includes current and future record fields, including email and opportunity amount, but excludes private notes and linked account details. Optional comments are visible to the owner. Viewers may only read. Access can be revoked in the same panel. Deletion and conversion clear grants. Previously viewed data cannot be recalled. Server access changes take effect on subsequent requests.
+
+For a standalone agent exercise, use skills/lead-priorities with its fictional CSV and compare the output against examples/expected.md. No marketplace submission or paid tools are required.
