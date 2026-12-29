@@ -1,3 +1,4 @@
+import {Workflows,Profile,Notifications} from './Control'
 import {Operations,Dataverse} from './Operations'
 import {Insights,RecordTools,Team} from "./Insights"
 import React, { useEffect, useState } from 'react'
@@ -22,6 +23,12 @@ export async function request(path:string, method='GET', data?:unknown) {
   return res.headers.get('content-type')?.includes('json') ? res.json() : null
 }
 function App(){
+  const [profile,view]=useState<string>()
+  const [dark,theme]=useState(()=>localStorage.getItem('nova-theme')==='dark')
+  useEffect(()=>{
+    document.documentElement.dataset.theme=dark?'dark':'light'
+    localStorage.setItem('nova-theme',dark?'dark':'light')
+  },[dark])
   const [user,setUser]=useState(''), [register,toggle]=useState(false), [error,warn]=useState('')
   const [kind,select]=useState('dashboard'), [q,search]=useState(''), [page,go]=useState(1)
   const [write,allow]=useState(false),[accounts,link]=useState<Row[]>([])
@@ -37,7 +44,7 @@ function App(){
     let current=true
     show(undefined)
     setSummary(undefined)
-    if(['activity','team','insights','reports','dataverse'].includes(kind))return
+    if(['activity','team','insights','reports','dataverse','workflows'].includes(kind))return
     if(kind==='contacts')allRows('accounts').then(a=>{if(current)link(a)}).catch(e=>{if(current)warn(e.message)})
     if(kind==='pipeline'){
       allRows('opportunities').then(items=>{if(current)show({items,total:items.length})}).catch(e=>{if(current)warn(e.message)})
@@ -58,7 +65,7 @@ function App(){
     try{await fn()}catch(e){warn(String(e))}finally{lock(false)}
   }
   function openModule(k:string){
-    inspect(undefined);select(k);search('');go(1);edit(undefined);warn('');show(undefined);setSummary(undefined);refresh(v=>v+1)
+    view(undefined);inspect(undefined);select(k);search('');go(1);edit(undefined);warn('');show(undefined);setSummary(undefined);refresh(v=>v+1)
   }
   function convert(r:Row){
     const raw=prompt('Move '+r.name+' from leads to open opportunities? Enter its INR value to confirm.','0')
@@ -88,11 +95,16 @@ function App(){
       {alert}<button disabled={busy}>{register?'Register':'Sign in'}</button>
       <button type="button" className="plain" onClick={()=>{toggle(!register);warn('')}}>{register?'Back to sign in':'Create account'}</button>
     </form></main>
-  return <main>
-    <header><strong>✦ NovaCRM</strong><span>{user} · {write?'Editor':'Viewer'}</span><button className="plain" onClick={()=>run(async()=>{await request('logout','POST');location.reload()})}>Sign out</button></header>
-    <nav>{['dashboard',...kinds,'pipeline','activity','insights','team','reports','dataverse'].map(k=><button key={k} className={kind===k?'':'plain'} disabled={busy} onClick={()=>openModule(k)}>{k}</button>)}</nav>
+  return <main className="shell">
+    <header><strong>✦ NovaCRM</strong><span>{user} · {write?'Editor':'Viewer'}</span>
+      <Notifications member={member} version={version} open={(k,name)=>{openModule(k);search(name)}}/>
+      <button className="plain" onClick={()=>theme(!dark)}>{dark?'Light mode':'Dark mode'}</button>
+      <button className="plain" onClick={()=>run(async()=>{await request('logout','POST');location.reload()})}>Sign out</button></header>
+    <nav><strong>✦ NovaCRM</strong>{['dashboard',...kinds,'pipeline','activity','insights','team','reports','dataverse','workflows'].map(k=><button key={k} aria-current={kind===k?'page':undefined} className={kind===k?'':'plain'} disabled={busy} onClick={()=>openModule(k)}>{k}</button>)}</nav>
     {alert}
-    {kind==='reports' ? <Operations open={(k,name)=>{openModule(k);search(name)}}/> :
+    {profile ? <Profile id={profile} close={()=>view(undefined)} write={write}/> :
+    kind==='workflows' ? <Workflows write={write} changed={()=>refresh(v=>v+1)}/> :
+    kind==='reports' ? <Operations open={(k,name)=>{openModule(k);search(name)}}/> :
     kind==='dataverse' ? <Dataverse/> : kind==='insights' ? <Insights/> : kind==='team' ? <Team member={member} write={write}/> : kind==='activity' ? <><h1>Recent activity</h1><History write={write}/></> :
     kind==='pipeline' ? <><h1>Sales pipeline</h1>{result && <Board rows={result.items} write={write && !busy} move={(r,stage)=>run(async()=>{
       await request('opportunities/'+r.id,'PUT',{...r,stage})
@@ -128,6 +140,7 @@ function App(){
       result.items.map(r=><section key={r.id}>
         <div><b>{r.name}</b><small>{[accounts.find(a=>a.id===r.accountId)?.name,r.company,r.email].filter(Boolean).join(' · ')}</small></div>
         {r.stage && <em>{r.stage}</em>}{kind==='opportunities' && <b>₹{r.amount.toLocaleString('en-IN')}</b>}
+        {['contacts','accounts'].includes(kind) && <button onClick={()=>{view(r.id);window.scrollTo(0,0)}}>Profile</button>}
         <button className="plain" onClick={()=>{edit(undefined);inspect(r);window.scrollTo(0,0)}}>History</button>
         {write && <>{kind==='leads' && r.stage==='Qualified' && <button disabled={busy} onClick={()=>convert(r)}>Convert</button>}
         <button className="plain" onClick={()=>{inspect(undefined);edit(r);window.scrollTo(0,0)}}>Edit</button>

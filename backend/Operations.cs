@@ -20,16 +20,17 @@ public static class Operations
                 (x.Kind == "leads" && x.Stage == "Qualified") ||
                 (x.Kind == "opportunities" && x.Stage == "Proposal"))
                 .Select(x => new { x.Id, x.Name, x.Kind, x.Stage, x.Updated }).ToListAsync();
-            var queue = pending.Select(x =>
+            var rules = await Preferences.Rules(db, owner);
+            var queue = pending.Where(x => x.Stage != null && rules.TryGetValue(x.Stage, out var rule) && rule.Enabled).Select(x =>
             {
-                var (hours, action) = x.Stage switch {
-                    "New" => (4,"Triage ticket"),
-                    "In progress" => (24,"Review progress"),
-                    "Waiting" => (72,"Check for a reply"),
-                    "Qualified" => (24,"Confirm requirements"),
-                    _ => (48,"Follow up on proposal")
+                var action = x.Stage switch {
+                    "New" => "Triage ticket",
+                    "In progress" => "Review progress",
+                    "Waiting" => "Check for a reply",
+                    "Qualified" => "Confirm requirements",
+                    _ => "Follow up on proposal"
                 };
-                var due = x.Updated.AddHours(hours);
+                var due = x.Updated.AddHours(rules[x.Stage!].Hours);
                 return new { x.Id, x.Kind, x.Name, action, due, overdue = due <= now };
             }).OrderBy(x => x.due).ToList();
             return new { report, queue };

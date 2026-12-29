@@ -44,3 +44,8 @@ For a standalone agent exercise, use skills/lead-priorities with its fictional C
 Tickets use name as subject, company and email for customer details, and private History notes for conversations. Stages are New, In progress, Waiting and Resolved. Use Reports for an automatically computed queue. Ticket review is due 4, 24 or 72 hours after the latest record edit for the first three stages respectively. Qualified leads are due after 24 hours and proposals after 48 hours. Resolving or leaving a tracked stage removes the item. Notes do not reset deadlines. Refresh by reopening Reports. No background jobs or messages run.
 
 The period selector filters the summary and CSV by latest record update in rolling UTC days. Counts reflect current stages, not historical transitions. The queue always shows all pending items. INR totals apply to opportunities only.
+
+## Workspace controls
+Use Workflows to pause or resume a stage and set 1–8760 hours from the latest edit. Editors can update their own five defaults. Changes apply to existing open items on the next queue calculation. There are no background sends. Notifications refresh on navigation, opening and every minute while signed in. Read markers are per member in the current browser and reset for changed deadlines or overdue status. Theme preference is browser-wide.
+
+The Profile action on contacts and accounts shows the owner's linked records and activity timeline. Chart bars show proportions of all opportunities in Deals or Value mode. Select a stage to see both totals.

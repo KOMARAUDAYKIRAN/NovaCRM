@@ -62,8 +62,10 @@ app.Use(async (ctx, next) =>
 });
 app.UseAuthorization();
 app.MapGet("/health", () => Results.Ok());
+app.MapGet("/ready", async Task<IResult> (CrmDb db) => await db.Database.CanConnectAsync() ? Results.Ok() : Results.StatusCode(503));
 app.MapPost("/api/register", async Task<IResult> (Credentials input, UserManager<IdentityUser> users) =>
 {
+    if (!builder.Environment.IsDevelopment() && builder.Configuration["ALLOW_REGISTRATION"] != "true") return Results.StatusCode(403);
     if (string.IsNullOrWhiteSpace(input.Email) || string.IsNullOrEmpty(input.Password) || input.Password.Length > 256)
         return Results.BadRequest();
     var email = input.Email.Trim();
@@ -90,4 +92,5 @@ Sharing.Map(api);
 Insights.Map(api);
 Dataverse.Map(api);
 Operations.Map(api);
+Preferences.Map(api);
 app.Run();
