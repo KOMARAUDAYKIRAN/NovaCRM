@@ -17,3 +17,14 @@ main{overflow-wrap:anywhere}@media(max-width:600px){main{padding:12px}button{fon
 .metrics strong,article strong{display:block;color:#086658;font-size:clamp(20px,3vw,30px)}
 .breakdown{display:grid;grid-template-columns:105px 1fr auto;gap:12px;align-items:center;padding:10px 0}
 progress{width:100%;accent-color:#086658}
+main{max-width:1270px}header{background:linear-gradient(110deg,#102337,#17494b);padding:21px 28px}
+nav{gap:4px;border-bottom:1px solid #dce3ec;padding-bottom:14px}nav .plain{background:transparent}
+.actions{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.upload{cursor:pointer;position:relative;padding:11px 15px;border-radius:9px;background:#e6edf5;font-weight:600}
+.upload input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0;padding:0}
+.upload:focus-within{outline:2px solid #086658}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:14px}
+.board>div{background:#e7edf4;padding:18px;border-radius:15px;border-top:4px solid #5684cd}
+.board>div:nth-child(2){border-color:#ca8d25}.board>div:nth-child(3){border-color:#098675}.board>div:nth-child(4){border-color:#b7556c}
+.board h3{margin:0;color:#40516a}.board article{margin:14px 0;padding:18px;box-shadow:0 3px 7px #132a4509}
+.board select{margin:12px 0 0}article section:last-child{border:0}

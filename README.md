@@ -165,3 +165,5 @@ Let's build the future of intelligent CRM together!
 NovaCRM is an independent open-source project.
 It is not affiliated with or endorsed by
 Microsoft or Accenture.
+
+Phase 3 adds the sales pipeline board, contact links, CSV transfers, activity notes and Viewer access. Back up existing development data before starting the updated stack. See [workspace guide](docs/architecture.md#sales-workspace).

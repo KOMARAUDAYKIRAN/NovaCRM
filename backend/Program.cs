@@ -27,7 +27,7 @@ builder.Services.AddRateLimiter(o =>
 });
 var app = builder.Build();
 using (var scope = app.Services.CreateScope())
-    await scope.ServiceProvider.GetRequiredService<CrmDb>().Database.EnsureCreatedAsync();
+    await Workspace.Initialize(scope.ServiceProvider.GetRequiredService<CrmDb>());
 
 app.UseDefaultFiles();
 app.UseStaticFiles();
@@ -48,6 +48,16 @@ app.Use(async (ctx, next) =>
     await next();
 });
 app.UseAuthentication();
+var viewers = (builder.Configuration["CRM_VIEWERS"] ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+app.Use(async (ctx, next) =>
+{
+    if (ctx.User.Identity is ClaimsIdentity { IsAuthenticated: true } identity)
+    {
+        var role = viewers.Contains(identity.Name, StringComparer.OrdinalIgnoreCase) ? "Viewer" : "Editor";
+        identity.AddClaim(new Claim(ClaimTypes.Role, role));
+    }
+    await next();
+});
 app.UseAuthorization();
 app.MapGet("/health", () => Results.Ok());
 app.MapPost("/api/register", async Task<IResult> (Credentials input, UserManager<IdentityUser> users) =>
@@ -65,9 +75,13 @@ app.MapPost("/api/login", async Task<IResult> (Credentials input, SignInManager<
     var result = await signIn.PasswordSignInAsync(input.Email.Trim(), input.Password, false, true);
     return result.Succeeded ? Results.NoContent() : Results.Unauthorized();
 }).RequireRateLimiting("auth");
-var api = app.MapGroup("/api").RequireAuthorization();
-api.MapPost("/logout", async (SignInManager<IdentityUser> signIn) => await signIn.SignOutAsync());
-api.MapGet("/me", (ClaimsPrincipal user) => new { email = user.Identity!.Name });
+var api = app.MapGroup("/api").RequireAuthorization(policy =>
+    policy.RequireAuthenticatedUser().RequireAssertion(context =>
+        context.User.IsInRole("Editor") ||
+        context.Resource is HttpContext http && HttpMethods.IsGet(http.Request.Method)));
+app.MapPost("/api/logout", async (SignInManager<IdentityUser> signIn) => await signIn.SignOutAsync()).RequireAuthorization();
+api.MapGet("/me", (ClaimsPrincipal user) => new { email = user.Identity!.Name, canEdit = user.IsInRole("Editor") });
 Records.Map(api);
 Sales.Map(api);
+Workspace.Map(api);
 app.Run();

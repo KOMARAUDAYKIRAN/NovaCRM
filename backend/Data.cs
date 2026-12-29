@@ -5,11 +5,13 @@ using System.ComponentModel.DataAnnotations;
 
 public sealed class CrmDb(DbContextOptions<CrmDb> options) : IdentityDbContext<IdentityUser>(options)
 {
+    public DbSet<Activity> History => Set<Activity>();
     public DbSet<Entry> Entries => Set<Entry>();
 }
 [Index(nameof(Owner), nameof(Kind), nameof(Updated))]
 public sealed class Entry
 {
+    public Guid? AccountId { get; set; }
     public Guid Id { get; set; } = Guid.NewGuid();
     public required string Owner { get; set; }
     [ConcurrencyCheck]
@@ -22,7 +24,7 @@ public sealed class Entry
     public DateTime Updated { get; set; } = DateTime.UtcNow;
 }
 public record Credentials(string Email, string Password);
-public record Edit(string Name, string? Email, string? Company, string? Stage, decimal Amount)
+public record Edit(string Name, string? Email, string? Company, string? Stage, decimal Amount, Guid? AccountId = null)
 {
     public bool Apply(Entry item)
     {
@@ -31,6 +33,7 @@ public record Edit(string Name, string? Email, string? Company, string? Stage, d
             Amount is < 0 or > 1000000000 || decimal.Round(Amount, 2) != Amount) return false;
         if (item.Kind == "leads" && Stage is not ("New" or "Contacted" or "Qualified" or "Lost")) return false;
         if (item.Kind == "opportunities" && Stage is not ("Open" or "Proposal" or "Won" or "Lost")) return false;
+        item.AccountId = AccountId;
         item.Name = Name.Trim();
         item.Company = Company?.Trim();
         item.Email = Email?.Trim();

@@ -21,9 +21,9 @@ def call(client, method, path, expected, body=None):
         if data and response.status < 300:
             return json.loads(data)
 
-def client():
+def client(email=None):
     agent = build_opener(HTTPCookieProcessor(CookieJar()))
-    data = dict(email=secrets.token_hex(10)+'@example.org', password='Nova!8'+secrets.token_hex(12))
+    data = dict(email=email or secrets.token_hex(10)+'@example.org', password='Nova!8'+secrets.token_hex(12))
     call(agent,'POST','/api/register',204,data)
     call(agent,'POST','/api/login',204,data)
     return agent
@@ -76,6 +76,29 @@ if __name__ == '__main__':
     assert call(a,'GET',summary,200)==[dict(kind='opportunities',stage='Open',count=1,**value)]
     assert call(b,'GET',summary,200)==[]
     call(a,'DELETE',deal,204)
+    account = call(a,'POST','/api/accounts',201,dict(name='Parent'))['id']
+    contact = dict(name='Sam',accountId=account)
+    call(b,'POST','/api/contacts',400,contact)
+    cid = call(a,'POST','/api/contacts',201,contact)['id']
+    call(a,'DELETE','/api/accounts/'+account,409)
+    call(b,'POST','/api/history/'+cid,404,dict(text='Denied'))
+    call(a,'POST','/api/history/'+cid,204,dict(text='Call completed'))
+    assert call(a,'GET','/api/history?recordId='+cid,200)[0]['action']=='Note: Call completed'
+    assert call(b,'GET','/api/history',200)==[]
+    call(a,'POST','/api/contacts/import',400,[contact,dict(name=' ')])
+    assert call(a,'GET','/api/contacts',200)['total']==1
+    call(a,'POST','/api/contacts/import',200,[dict(name='Ann'),dict(name='Lee')])
+    assert call(a,'GET','/api/contacts',200)['total']==3
+    call(a,'DELETE','/api/contacts/'+cid,204)
+    call(a,'DELETE','/api/accounts/'+account,204)
+    assert call(a,'GET','/api/history?recordId='+cid,200)[0]['action']=='Deleted'
+    import os
+    if os.getenv('CRM_VIEWERS')=='viewer@example.org':
+        viewer=client('viewer@example.org')
+        assert call(viewer,'GET','/api/me',200)['canEdit'] is False
+        call(viewer,'POST','/api/accounts',403,dict(name='Denied'))
+        call(viewer,'POST','/api/contacts/import',403,[contact])
+        call(viewer,'POST','/api/logout',200)
     call(a,'POST','/api/logout',200)
     call(a,'GET','/api/me',401)
     print('Smoke tests passed')
