@@ -1,175 +1,59 @@
 # NovaCRM
 
-### Intelligent Relationships. Limitless Possibilities.
+NovaCRM helps small teams manage customers, sales opportunities and support tickets in one workspace. It is an MIT-licensed development project maintained by **Komara Uday Kiran**.
 
-![License](https://img.shields.io/badge/License-MIT-green)
-![CSharp](https://img.shields.io/badge/Language-C%23-purple)
-![.NET](https://img.shields.io/badge/Backend-.NET-blue)
-![React](https://img.shields.io/badge/Frontend-React-cyan)
-![Status](https://img.shields.io/badge/Status-In%20Development-orange)
-![Open Source](https://img.shields.io/badge/Open%20Source-Welcome-brightgreen)
+[Contributor guide](CONTRIBUTING.md) · [Find a task](docs/contributor-backlog.md) · [Architecture and API](docs/architecture.md) · [Security](SECURITY.md)
 
-## 🌟 About NovaCRM
+## What works today
 
-NovaCRM is an open-source enterprise Customer
-Relationship Management platform designed to
-simplify customer management, sales operations,
-customer support and business process automation.
+| Area | Available in the development build |
+| --- | --- |
+| Customer records | Accounts, contacts, linked profiles, activity notes and record history |
+| Sales | Lead qualification, conversion, opportunity board, win rate and INR pipeline charts |
+| Support | Ticket stages, configurable review deadlines, in-app notifications and CSV reports |
+| Collaboration | Private workspaces, Viewer and Editor permissions, record sharing with optional comments |
+| Data quality | CSV import and export, email duplicate flags and explainable priority scores |
+| Interface | Responsive navigation, light and dark themes and keyboard-operated stage selectors |
 
-Inspired by modern enterprise CRM concepts,
-NovaCRM aims to combine .NET, React, PostgreSQL
-and artificial intelligence into a scalable,
-modular and developer-friendly platform.
+Optional integrations are disabled until configured. The [Dataverse preview](integrations/dataverse/README.md) reads up to 25 records for one authorized member. AI advice requires a configured model endpoint and confirmation. All standard contributor tasks can use synthetic data without paid services. The [deployment checklist](docs/deployment.md) describes staging preparation. Production readiness and live provider validation remain open.
 
-## 🎯 Project Vision
+## Run locally
 
-To build an accessible, intelligent and
-community-driven CRM ecosystem while empowering
-developers to gain real-world experience in
-enterprise software development.
+Install Git, Docker with Compose v2, and Python 3.10+ for tests. Fork the project if you plan to contribute. Clone your fork and open the repository root.
 
-## ✨ Planned Features
+1. Copy `.env.example` to `.env`. Set `DB_PASSWORD` to a random 32-character alphanumeric value. Leave integrations blank and keep this file private.
+2. Run `docker compose up --build -d`. Check `docker compose logs app` if startup takes longer than expected.
+3. Open [NovaCRM](http://localhost:8080) and create a fictional account. In Leads, add a Qualified lead and convert it. Verify the new opportunity appears on the dashboard.
+4. Stop with `docker compose down`. The database volume persists. Back up existing data before upgrading.
 
-- Customer and Contact Management
-- Account Management
-- Lead and Opportunity Management
-- Sales Pipeline Tracking
-- Customer Support and Ticket Management
-- Role-Based Access Control
-- Custom Business Rules
-- Automated Workflows
-- AI-Powered Customer Insights
-- Interactive Analytics Dashboard
-- REST API Integration
-- Optional Microsoft Dataverse Integration
+Use synthetic data only. See the [contributor guide](CONTRIBUTING.md#verification) for smoke and browser checks.
 
-## 🛠️ Proposed Technology Stack
+## Project map
 
-### Frontend
-- React.js
-- TypeScript
-- Tailwind CSS
+| Path | Purpose |
+| --- | --- |
+| [frontend/src](frontend/src) | React, TypeScript, Vite and CSS |
+| [backend](backend) | ASP.NET Core 10, C#, Identity, EF Core and PostgreSQL |
+| [database](database) | Schema and upgrade notes |
+| [tests](tests) | API, browser, connector and upgrade checks |
+| [.github/workflows](.github/workflows) | Continuous integration |
 
-### Backend
-- ASP.NET Core Web API
-- C#
-- Entity Framework Core
+## Contributor roadmap
 
-### Database
-- PostgreSQL
+| Milestone | Upcoming contributions |
+| --- | --- |
+| Contributor foundations | Setup documentation, accessibility, validation tests and form usability |
+| CRM usability | Filtered sales views, multilingual navigation, ticket priority and history pagination |
+| Platform reliability | Schema migrations, conflict handling, reversible contact merges and expiring shares |
 
-### Artificial Intelligence
-- Semantic Kernel
-- AI API Integration
+These features are reserved for contributors. Start with the [issue index](docs/contributor-backlog.md) and check the live issue for availability. The maintainer coordinates scope, reviews designs and helps contributors test their changes.
 
-### DevOps
-- Docker
-- GitHub Actions
-- Azure
+## ECWoC 2027
 
-### Testing
-- xUnit
-- API Testing
-- Frontend Unit Testing
+NovaCRM is preparing for Elite Coders Winter of Code 2027. Project acceptance and the eligible contribution window require organizer confirmation. Existing code is the baseline. For event credit, wait for confirmed dates and assignment before starting. See the [event rules](https://ecwoc.devpost.com/rules).
 
-## 📂 Repository Structure
+Commercial Agensi work, marketplace submissions and paid integrations are outside this contribution track pending organizer guidance. No marketplace account is needed.
 
-```text
-NovaCRM/
-├── frontend/
-├── backend/
-├── database/
-├── tests/
-├── docs/
-├── assets/
-├── .github/
-├── README.md
-├── CONTRIBUTING.md
-├── CODE_OF_CONDUCT.md
-├── SECURITY.md
-└── LICENSE
-```
+## License and independence
 
-
-
-## 🤝 Open Source Contributions
-
-Contributions from developers of all experience
-levels are welcome.
-
-Potential contribution areas:
-
-- Frontend Development
-- Backend Development
-- Database Design
-- Artificial Intelligence
-- API Development
-- UI/UX Design
-- Software Testing
-- Documentation
-- DevOps
-- Security
-
-## Getting Started
-
-This development build includes sign-in and private accounts, contacts, leads and opportunities. Use synthetic data only.
-
-1. Install Docker Desktop with Compose. From the project root, copy `.env.example` to `.env` and set DB_PASSWORD to a random 32-character alphanumeric value.
-2. Run `docker compose up --build -d` and check `docker compose logs app`.
-3. Visit http://localhost:8080 and create an account. Open Leads, add a Qualified lead, and select Convert. Enter its INR value and check the open pipeline on Dashboard.
-4. Run `python tests/smoke.py` with Python 3.10+ against a disposable development database. Stop with `docker compose down`. The database volume persists.
-
-See [architecture and API](docs/architecture.md), [contributing](CONTRIBUTING.md) and [security](SECURITY.md). Advanced automation and Dataverse are planned.
-
-## 🗺️ Roadmap
-
-- [ ] Project Architecture
-- [ ] Frontend Foundation
-- [ ] Backend REST APIs
-- [ ] Database Integration
-- [ ] Authentication and Authorization
-- [ ] Contact and Account Management
-- [ ] Sales Management
-- [ ] Workflow Automation
-- [ ] AI Integration
-- [ ] Testing and Documentation
-- [ ] Cloud Deployment
-
-## 🌍 Open Source Programs
-
-NovaCRM is being prepared for participation in
-Elite Coders Winter of Code 2027 (ECWoC'27).
-
-## 👨‍💻 Founder & Project Admin
-
-**Komara Uday Kiran**
-
-- Former GSSoC Project Admin
-- Microsoft Dynamics 365 CE Technical
-- .NET and C# Development
-- Open Source Enthusiast
-
-## 📜 License
-
-This project is licensed under the MIT License.
-
-## ⭐ Support
-
-If you find this project interesting, consider
-starring the repository and contributing.
-
-Let's build the future of intelligent CRM together!
-
----
-
-NovaCRM is an independent open-source project.
-It is not affiliated with or endorsed by
-Microsoft or Accenture.
-
-Phase 3 adds the sales pipeline board, contact links, CSV transfers, activity notes and Viewer access. Back up existing development data before starting the updated stack. See [workspace guide](docs/architecture.md#sales-workspace).
-
-Phase 4 adds [Insights and team sharing](docs/architecture.md#insights-and-team-access) with optional AI assessments. Use Team to find your member ID and History to manage access.
-
-Phase 5 adds Tickets, Reports and a [read-only Dynamics 365 preview](integrations/dataverse/README.md). See [work queue rules](docs/architecture.md#operations). Build the standalone review archive with python skills/package.py. Try the bundled CSV and compare the agent output with examples/expected.md before submitting to Agensi.
-
-Phase 6 adds chart controls, themes, customer profiles, in-app notifications and editable [workflow rules](docs/architecture.md#workspace-controls). See the [deployment checklist](docs/deployment.md) before using the production overlay.
+[MIT](LICENSE). NovaCRM is independent and is not affiliated with or endorsed by Microsoft or Accenture.
