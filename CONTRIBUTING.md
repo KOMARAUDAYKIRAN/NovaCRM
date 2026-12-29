@@ -1,0 +1,2 @@
+# Contributing
+Follow the root setup guide. Start a topic branch from main and keep each change focused. Use fictional data. Add tests for expected behavior, invalid inputs and access boundaries. Run the Compose build and smoke test. Include the results, setup changes and screenshots for UI changes in your pull request. Follow the code of conduct and security policy. Contributions are offered under the repository MIT license.

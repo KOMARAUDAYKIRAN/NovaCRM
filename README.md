@@ -72,7 +72,7 @@ enterprise software development.
 - API Testing
 - Frontend Unit Testing
 
-## 📂 Proposed Repository Structure
+## 📂 Repository Structure
 
 ```text
 NovaCRM/
@@ -112,9 +112,14 @@ Potential contribution areas:
 
 ## Getting Started
 
-The project is currently in its initial
-development phase. Installation instructions
-will be added once the MVP is available.
+This development build includes sign-in and private accounts, contacts, leads and opportunities. Use synthetic data only.
+
+1. Install Docker Desktop with Compose. From the project root, copy `.env.example` to `.env` and set DB_PASSWORD to a random 32-character alphanumeric value.
+2. Run `docker compose up --build -d` and check `docker compose logs app`.
+3. Visit http://localhost:8080 and create an account. Add a lead, refresh, and check that it persists.
+4. Run `python tests/smoke.py` with Python 3.10+ against a disposable development database. Stop with `docker compose down`. The database volume persists.
+
+See [architecture and API](docs/architecture.md), [contributing](CONTRIBUTING.md) and [security](SECURITY.md). Advanced automation and Dataverse are planned.
 
 ## 🗺️ Roadmap
 
