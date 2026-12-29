@@ -116,7 +116,7 @@ This development build includes sign-in and private accounts, contacts, leads an
 
 1. Install Docker Desktop with Compose. From the project root, copy `.env.example` to `.env` and set DB_PASSWORD to a random 32-character alphanumeric value.
 2. Run `docker compose up --build -d` and check `docker compose logs app`.
-3. Visit http://localhost:8080 and create an account. Add a lead, refresh, and check that it persists.
+3. Visit http://localhost:8080 and create an account. Open Leads, add a Qualified lead, and select Convert. Enter its INR value and check the open pipeline on Dashboard.
 4. Run `python tests/smoke.py` with Python 3.10+ against a disposable development database. Stop with `docker compose down`. The database volume persists.
 
 See [architecture and API](docs/architecture.md), [contributing](CONTRIBUTING.md) and [security](SECURITY.md). Advanced automation and Dataverse are planned.

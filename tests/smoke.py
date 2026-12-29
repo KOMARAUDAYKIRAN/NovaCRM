@@ -54,6 +54,28 @@ if __name__ == '__main__':
         assert call(a,'GET',path,200)['name']=='Updated'
         call(a,'DELETE',path,204)
         call(a,'GET',path,404)
+    summary = '/api/dashboard/summary'
+    call(build_opener(),'GET',summary,401)
+    assert call(a,'GET',summary,200)==[]
+    lead = dict(name='Taylor',company='Example',stage='New',amount=0)
+    key = call(a,'POST','/api/leads',201,lead)['id']
+    path = '/api/leads/'+key
+    convert = path+'/convert'
+    value = {'amount':12000.50}
+    call(a,'POST',convert,409,value)
+    call(a,'PUT',path,200,{**lead,'stage':'Qualified'})
+    assert call(a,'GET',summary,200)==[dict(kind='leads',stage='Qualified',count=1,amount=0)]
+    call(b,'POST',convert,404,value)
+    for invalid in [{},{'amount':-1},{'amount':0.001}]:
+        call(a,'POST',convert,400,invalid)
+    assert call(a,'POST',convert,200,value)['id']==key
+    call(a,'POST',convert,404,value)
+    call(a,'GET',path,404)
+    deal = '/api/opportunities/'+key
+    assert call(a,'GET',deal,200)['company']=='Example'
+    assert call(a,'GET',summary,200)==[dict(kind='opportunities',stage='Open',count=1,**value)]
+    assert call(b,'GET',summary,200)==[]
+    call(a,'DELETE',deal,204)
     call(a,'POST','/api/logout',200)
     call(a,'GET','/api/me',401)
     print('Smoke tests passed')

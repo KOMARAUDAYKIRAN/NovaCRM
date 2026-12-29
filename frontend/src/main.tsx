@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import './style.css'
+import { Dashboard, type Bucket } from './Dashboard'
 
 const kinds = ['leads','accounts','contacts','opportunities']
 const stages: Record<string,string[]> = {
@@ -19,7 +20,8 @@ async function request(path:string, method='GET', data?:unknown) {
 }
 function App(){
   const [user,setUser]=useState(''), [register,toggle]=useState(false), [error,warn]=useState('')
-  const [kind,select]=useState('leads'), [q,search]=useState(''), [page,go]=useState(1)
+  const [kind,select]=useState('dashboard'), [q,search]=useState(''), [page,go]=useState(1)
+  const [summary,setSummary]=useState<Bucket[]>()
   const [result,show]=useState<{total:number,items:Row[]}>(), [version,refresh]=useState(0)
   const [draft,edit]=useState<Row>(), [busy,lock]=useState(false)
   useEffect(()=>{ request('me').then(x=>setUser(x.email)).catch(()=>{}) },[])
@@ -27,6 +29,11 @@ function App(){
     if(!user) return
     let current=true
     show(undefined)
+    setSummary(undefined)
+    if(kind==='dashboard'){
+      request('dashboard/summary').then(data=>{if(current)setSummary(data)}).catch(e=>{if(current)warn(e.message)})
+      return ()=>{current=false}
+    }
     request(kind+'?'+new URLSearchParams({q,page:String(page)})).then(x=>{
       if(current) {if(page>1 && !x.items.length) go(1); else show(x)}
     }).catch(e=>{if(current)warn(e.message)})
@@ -36,6 +43,20 @@ function App(){
     if(busy)return
     lock(true);warn('')
     try{await fn()}catch(e){warn(String(e))}finally{lock(false)}
+  }
+  function openModule(k:string){
+    select(k);search('');go(1);edit(undefined);warn('');show(undefined);setSummary(undefined);refresh(v=>v+1)
+  }
+  function convert(r:Row){
+    const raw=prompt('Move '+r.name+' from leads to open opportunities? Enter its INR value to confirm.','0')
+    if(raw===null)return
+    if(!/^\d+(\.\d{1,2})?$/.test(raw.trim()) || Number(raw)>1000000000){
+      warn('Enter a value from 0 to 1,000,000,000 with up to two decimal places.');return
+    }
+    run(async()=>{
+      await request('leads/'+r.id+'/convert','POST',{amount:Number(raw)})
+      openModule('opportunities')
+    })
   }
   const alert=error && <p role="alert">{error}</p>
   if(!user)return <main className="login"><h1>✦ NovaCRM</h1>
@@ -56,10 +77,11 @@ function App(){
     </form></main>
   return <main>
     <header><strong>✦ NovaCRM</strong><span>{user}</span><button className="plain" onClick={()=>run(async()=>{await request('logout','POST');location.reload()})}>Sign out</button></header>
-    <nav>{kinds.map(k=><button key={k} className={kind===k?'':'plain'} onClick={()=>{select(k);search('');go(1);edit(undefined);warn('')}}>{k}</button>)}</nav>
+    <nav>{['dashboard',...kinds].map(k=><button key={k} className={kind===k?'':'plain'} disabled={busy} onClick={()=>openModule(k)}>{k}</button>)}</nav>
+    {alert}
+    {kind==='dashboard' ? (summary ? <Dashboard rows={summary} open={openModule}/> : !error && <p>Loading overview…</p>) : <>
     <section><h1>{kind} <small>{result?.total}</small></h1>
     <button onClick={()=>edit({name:'',company:'',email:'',stage:stages[kind]?.[0]||'',amount:0})}>+ Add record</button></section>
-    {alert}
     {draft && <form key={draft.id||'new'} onSubmit={e=>{
       e.preventDefault()
       const data=Object.fromEntries(new FormData(e.currentTarget))
@@ -81,12 +103,14 @@ function App(){
       result.items.map(r=><section key={r.id}>
         <div><b>{r.name}</b><small>{[r.company,r.email].filter(Boolean).join(' · ')}</small></div>
         {r.stage && <em>{r.stage}</em>}{kind==='opportunities' && <b>₹{r.amount.toLocaleString('en-IN')}</b>}
+        {kind==='leads' && r.stage==='Qualified' && <button disabled={busy} onClick={()=>convert(r)}>Convert</button>}
         <button className="plain" onClick={()=>edit(r)}>Edit</button>
         <button className="danger" disabled={busy} onClick={()=>{if(confirm('Delete '+r.name+'?'))run(async()=>{
           await request(kind+'/'+r.id,'DELETE');edit(undefined);refresh(v=>v+1)
         })}}>Delete</button>
       </section>)}</article>
     {result && result.total>25 && <section><button disabled={page===1} onClick={()=>go(page-1)}>Previous</button>{page}<button disabled={page*25>=result.total} onClick={()=>go(page+1)}>Next</button></section>}
+    </>}
   </main>
 }
 createRoot(document.getElementById('root')!).render(<App/>)
