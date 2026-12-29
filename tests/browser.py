@@ -69,7 +69,7 @@ with sync_playwright() as pw:
     expect(page.get_by_text('New rule saved')).to_be_visible()
     page.locator('nav button').filter(has_text='dashboard').click()
     click('Value')
-    click('Won')
+    page.locator('button.bar').filter(has_text='Won').click()
     expect(page.locator('.bar[aria-pressed=true]')).to_contain_text('Won')
     click('Dark mode')
     page.reload()
