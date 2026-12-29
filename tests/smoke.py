@@ -99,6 +99,33 @@ if __name__ == '__main__':
         call(viewer,'POST','/api/accounts',403,dict(name='Denied'))
         call(viewer,'POST','/api/contacts/import',403,[contact])
         call(viewer,'POST','/api/logout',200)
+    member = call(b,'GET','/api/me',200)['memberId']
+    prospect = dict(name='Jordan',email='SAM@example.org',company='Demo',stage='Qualified')
+    rid = call(a,'POST','/api/leads',201,prospect)['id']
+    call(a,'POST','/api/contacts',201,dict(name='Sam',email='sam@example.org'))
+    report = call(a,'GET','/api/insights',200)
+    assert report['leads'][0]['score']==100 and len(report['duplicates'])==1
+    assert call(b,'GET','/api/insights',200)['leads']==[]
+    call(b,'POST','/api/advice/'+rid,404)
+    if not report['ai']:
+        call(a,'POST','/api/advice/'+rid,503)
+    grant='/api/shares/'+rid+'/'+member
+    note='/api/shared/'+rid+'/comment'
+    call(b,'PUT',grant+'?comment=true',404)
+    call(a,'PUT',grant+'?comment=false',204)
+    assert call(b,'GET','/api/shared',200)[0]['id']==rid
+    call(b,'POST',note,404,dict(text='Denied'))
+    call(b,'DELETE','/api/leads/'+rid,404)
+    call(a,'PUT',grant+'?comment=true',204)
+    call(b,'POST',note,204,dict(text='Review requested'))
+    assert call(a,'GET','/api/history?recordId='+rid,200)[0]['action'].endswith('Review requested')
+    assert call(b,'GET','/api/history?recordId='+rid,200)==[]
+    call(a,'DELETE',grant,204)
+    assert call(b,'GET','/api/shared',200)==[]
+    call(b,'POST',note,404,dict(text='Revoked'))
+    call(a,'PUT',grant+'?comment=true',204)
+    call(a,'POST','/api/leads/'+rid+'/convert',200,dict(amount=500))
+    assert call(b,'GET','/api/shared',200)==[]
     call(a,'POST','/api/logout',200)
     call(a,'GET','/api/me',401)
     print('Smoke tests passed')

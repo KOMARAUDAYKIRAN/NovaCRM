@@ -33,4 +33,9 @@ with sync_playwright() as pw:
     page.locator('nav button').filter(has_text='pipeline').click()
     page.get_by_label('Move Pilot').select_option('Won')
     expect(page.locator('.board > div').filter(has_text='Won · 1').get_by_text('Pilot',exact=True)).to_be_visible()
+    page.locator('nav button').filter(has_text='insights').click()
+    expect(page.get_by_text('Follow-up priorities')).to_be_visible()
+    page.locator('nav button').filter(has_text='team').click()
+    expect(page.get_by_text('Shared with me',exact=True)).to_be_visible()
+    assert len(page.locator('code').inner_text())==36
     browser.close()

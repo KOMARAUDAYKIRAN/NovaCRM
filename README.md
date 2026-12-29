@@ -167,3 +167,5 @@ It is not affiliated with or endorsed by
 Microsoft or Accenture.
 
 Phase 3 adds the sales pipeline board, contact links, CSV transfers, activity notes and Viewer access. Back up existing development data before starting the updated stack. See [workspace guide](docs/architecture.md#sales-workspace).
+
+Phase 4 adds [Insights and team sharing](docs/architecture.md#insights-and-team-access) with optional AI assessments. Use Team to find your member ID and History to manage access.

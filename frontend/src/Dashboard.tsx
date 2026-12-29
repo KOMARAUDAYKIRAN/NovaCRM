@@ -8,6 +8,7 @@ export function Dashboard({rows,open}:{rows:Bucket[],open:(kind:string)=>void}){
     .filter(r=>r.kind===kind && (!stage || r.stage===stage))
     .reduce((n,r)=>n+r.count,0)
   const deals = rows.filter(r=>r.kind==='opportunities')
+  const won=count("opportunities","Won"),closed=won+count("opportunities","Lost")
   const value = (...stages:string[])=>money.format(deals
     .filter(r=>stages.includes(r.stage||'')).reduce((n,r)=>n+r.amount,0))
   const qualified = count('leads','Qualified')
@@ -20,6 +21,7 @@ export function Dashboard({rows,open}:{rows:Bucket[],open:(kind:string)=>void}){
     <article>
       <section><div>Open pipeline<strong>{value('Open','Proposal')}</strong></div>
         <div>Won revenue<strong>{value('Won')}</strong></div></section>
+      <p>Win rate · {closed ? (100*won/closed).toFixed(1)+"%" : "No closed deals"} · {won} won of {closed} closed</p>
       <h2>Opportunities by stage</h2>
       {['Open','Proposal','Won','Lost'].map(s=>{
         const n=count('opportunities',s)
