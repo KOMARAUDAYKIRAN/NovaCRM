@@ -12,6 +12,8 @@ jobs:
       - run: echo "CRM_VIEWERS=viewer@example.org" >> "$GITHUB_ENV"
       - run: docker compose up --build -d
       - run: python3 tests/smoke.py
+      - run: docker run --rm -v "$PWD:/src" -w /src mcr.microsoft.com/dotnet/sdk:10.0 dotnet run --project tests/Connector
+      - run: python3 skills/package.py
       - run: python3 -m pip install playwright && python3 -m playwright install chromium
       - run: python3 tests/browser.py
       - run: bash tests/upgrade.sh

@@ -1,3 +1,4 @@
+import {Operations,Dataverse} from './Operations'
 import {Insights,RecordTools,Team} from "./Insights"
 import React, { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -5,9 +6,9 @@ import './style.css'
 import {Board,History,Transfer,allRows} from './Workspace'
 import { Dashboard, type Bucket } from './Dashboard'
 
-const kinds = ['leads','accounts','contacts','opportunities']
+const kinds = ['leads','accounts','contacts','opportunities','tickets']
 const stages: Record<string,string[]> = {
-  leads:['New','Contacted','Qualified','Lost'], opportunities:['Open','Proposal','Won','Lost']
+  tickets:['New','In progress','Waiting','Resolved'], leads:['New','Contacted','Qualified','Lost'], opportunities:['Open','Proposal','Won','Lost']
 }
 export type Row = {accountId?:string|null,id?:string,name:string,email:string,company:string,stage:string,amount:number}
 export async function request(path:string, method='GET', data?:unknown) {
@@ -36,7 +37,7 @@ function App(){
     let current=true
     show(undefined)
     setSummary(undefined)
-    if(['activity','team','insights'].includes(kind))return
+    if(['activity','team','insights','reports','dataverse'].includes(kind))return
     if(kind==='contacts')allRows('accounts').then(a=>{if(current)link(a)}).catch(e=>{if(current)warn(e.message)})
     if(kind==='pipeline'){
       allRows('opportunities').then(items=>{if(current)show({items,total:items.length})}).catch(e=>{if(current)warn(e.message)})
@@ -89,9 +90,10 @@ function App(){
     </form></main>
   return <main>
     <header><strong>✦ NovaCRM</strong><span>{user} · {write?'Editor':'Viewer'}</span><button className="plain" onClick={()=>run(async()=>{await request('logout','POST');location.reload()})}>Sign out</button></header>
-    <nav>{['dashboard',...kinds,'pipeline','activity','insights','team'].map(k=><button key={k} className={kind===k?'':'plain'} disabled={busy} onClick={()=>openModule(k)}>{k}</button>)}</nav>
+    <nav>{['dashboard',...kinds,'pipeline','activity','insights','team','reports','dataverse'].map(k=><button key={k} className={kind===k?'':'plain'} disabled={busy} onClick={()=>openModule(k)}>{k}</button>)}</nav>
     {alert}
-    {kind==='insights' ? <Insights/> : kind==='team' ? <Team member={member} write={write}/> : kind==='activity' ? <><h1>Recent activity</h1><History write={write}/></> :
+    {kind==='reports' ? <Operations open={(k,name)=>{openModule(k);search(name)}}/> :
+    kind==='dataverse' ? <Dataverse/> : kind==='insights' ? <Insights/> : kind==='team' ? <Team member={member} write={write}/> : kind==='activity' ? <><h1>Recent activity</h1><History write={write}/></> :
     kind==='pipeline' ? <><h1>Sales pipeline</h1>{result && <Board rows={result.items} write={write && !busy} move={(r,stage)=>run(async()=>{
       await request('opportunities/'+r.id,'PUT',{...r,stage})
       refresh(v=>v+1)
@@ -111,13 +113,13 @@ function App(){
       })
     }}>
       <h2>{draft.id?'Edit record':'New record'}</h2>
-      <label>Name<input name="name" required maxLength={120} defaultValue={draft.name}/></label>
+      <label>{kind==='tickets'?'Subject':'Name'}<input name="name"  required maxLength={120} defaultValue={draft.name}/></label>
       {kind==='contacts' && <label>Linked account<select key={accounts.length} name="accountId" defaultValue={draft.accountId||''}>
         <option value="">Unlinked</option>{accounts.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}
       </select></label>}
       <label>Company<input name="company" maxLength={120} defaultValue={draft.company}/></label>
       <label>Email<input type="email" name="email" maxLength={254} defaultValue={draft.email}/></label>
-      {stages[kind] && <label>Stage<select name="stage" defaultValue={draft.stage}>{stages[kind].map(s=><option key={s}>{s}</option>)}</select></label>}
+      {stages[kind] && <label>Stage<select aria-label="Stage" name="stage" defaultValue={draft.stage}>{stages[kind].map(s=><option key={s}>{s}</option>)}</select></label>}
       {kind==='opportunities' && <label>Value (INR)<input type="number" min="0" step=".01" name="amount" defaultValue={draft.amount}/></label>}
       <section><button disabled={busy}>Save record</button><button type="button" className="plain" onClick={()=>edit(undefined)}>Cancel</button></section>
     </form>}

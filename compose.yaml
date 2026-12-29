@@ -23,6 +23,11 @@ services:
       CRM_AI_URL: "${CRM_AI_URL:-}"
       CRM_AI_MODEL: "${CRM_AI_MODEL:-}"
       CRM_AI_KEY: "${CRM_AI_KEY:-}"
+      DV_URL: "${DV_URL:-}"
+      DV_CLIENT: "${DV_CLIENT:-}"
+      DV_TENANT: "${DV_TENANT:-}"
+      DV_SECRET: "${DV_SECRET:-}"
+      DV_MEMBER: "${DV_MEMBER:-}"
       ASPNETCORE_HTTP_PORTS: "8080"
       ConnectionStrings__Crm: "Host=db;Database=nova;Username=nova;Password=${DB_PASSWORD}"
     ports: ["127.0.0.1:8080:8080"]

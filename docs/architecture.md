@@ -39,3 +39,8 @@ For optional AI advice configure CRM_AI_URL as a trusted HTTPS chat completions 
 To share, verify the recipient's Team member ID with them directly. In History select Share record and enter that ID. Read access includes current and future record fields, including email and opportunity amount, but excludes private notes and linked account details. Optional comments are visible to the owner. Viewers may only read. Access can be revoked in the same panel. Deletion and conversion clear grants. Previously viewed data cannot be recalled. Server access changes take effect on subsequent requests.
 
 For a standalone agent exercise, use skills/lead-priorities with its fictional CSV and compare the output against examples/expected.md. No marketplace submission or paid tools are required.
+
+## Operations
+Tickets use name as subject, company and email for customer details, and private History notes for conversations. Stages are New, In progress, Waiting and Resolved. Use Reports for an automatically computed queue. Ticket review is due 4, 24 or 72 hours after the latest record edit for the first three stages respectively. Qualified leads are due after 24 hours and proposals after 48 hours. Resolving or leaving a tracked stage removes the item. Notes do not reset deadlines. Refresh by reopening Reports. No background jobs or messages run.
+
+The period selector filters the summary and CSV by latest record update in rolling UTC days. Counts reflect current stages, not historical transitions. The queue always shows all pending items. INR totals apply to opportunities only.
