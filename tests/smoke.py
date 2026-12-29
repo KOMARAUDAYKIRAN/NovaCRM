@@ -126,6 +126,18 @@ if __name__ == '__main__':
     call(a,'PUT',grant+'?comment=true',204)
     call(a,'POST','/api/leads/'+rid+'/convert',200,dict(amount=500))
     assert call(b,'GET','/api/shared',200)==[]
+    call(a,'GET','/api/dataverse/accounts',404)
+    call(build_opener(),'GET','/api/operations',401)
+    ticket = dict(name='Support request',stage='New')
+    call(a,'POST','/api/tickets',400,dict(name='Invalid',stage='Won'))
+    tid = call(a,'POST','/api/tickets',201,ticket)['id']
+    ops = call(a,'GET','/api/operations?days=7',200)
+    assert any(x['id']==tid and x['action']=='Triage ticket' for x in ops['queue'])
+    assert any(x['kind']=='tickets' and x['count']==1 for x in ops['report'])
+    assert call(b,'GET','/api/operations',200)['queue']==[]
+    call(b,'GET','/api/tickets/'+tid,404)
+    call(a,'PUT','/api/tickets/'+tid,200,{**ticket,'stage':'Resolved'})
+    assert all(x['id']!=tid for x in call(a,'GET','/api/operations',200)['queue'])
     call(a,'POST','/api/logout',200)
     call(a,'GET','/api/me',401)
     print('Smoke tests passed')

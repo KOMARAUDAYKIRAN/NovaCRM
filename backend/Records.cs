@@ -8,7 +8,7 @@ public static class Records
 
     public static void Map(RouteGroupBuilder api)
     {
-        foreach (var kind in new[] { "accounts", "contacts", "leads", "opportunities" })
+        foreach (var kind in new[] { "accounts", "contacts", "leads", "opportunities", "tickets" })
         {
             var group = api.MapGroup("/" + kind);
             IQueryable<Entry> Owned(CrmDb db, ClaimsPrincipal user)

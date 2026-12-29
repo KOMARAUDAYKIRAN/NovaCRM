@@ -28,3 +28,14 @@ nav{gap:4px;border-bottom:1px solid #dce3ec;padding-bottom:14px}nav .plain{backg
 .board>div:nth-child(2){border-color:#ca8d25}.board>div:nth-child(3){border-color:#098675}.board>div:nth-child(4){border-color:#b7556c}
 .board h3{margin:0;color:#40516a}.board article{margin:14px 0;padding:18px;box-shadow:0 3px 7px #132a4509}
 .board select{margin:12px 0 0}article section:last-child{border:0}
+.overview{margin:28px 0 20px}.overview h1{margin:0;letter-spacing:-1px}
+.overview small,.support small{font-weight:700;letter-spacing:2px;font-size:11px}
+.overviewGrid{display:grid;grid-template-columns:1.9fr 1fr;gap:16px}
+.support h2{margin:8px 0 0}.support section{padding:10px 0}.support button{margin-top:16px}
+.metrics button:nth-child(2){border-top:3px solid #408a95}
+.metrics button:nth-child(1){border-top:3px solid #5477cb}
+.metrics button:nth-child(3){border-top:3px solid #aa7d35}
+.metrics button:nth-child(4){border-top:3px solid #086658}
+.overviewGrid article,.metrics button{box-shadow:0 4px 10px #17366205}
+.late{color:#a12038;font-weight:600}
+@media(max-width:800px){.overviewGrid{grid-template-columns:1fr}.overview{gap:16px}}

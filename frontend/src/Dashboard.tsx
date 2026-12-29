@@ -13,12 +13,13 @@ export function Dashboard({rows,open}:{rows:Bucket[],open:(kind:string)=>void}){
     .filter(r=>stages.includes(r.stage||'')).reduce((n,r)=>n+r.amount,0))
   const qualified = count('leads','Qualified')
   return <>
-    <h1>Sales overview</h1>
+    <section className="overview"><div><small>WORKSPACE</small><h1>Sales overview</h1></div>
+      <button onClick={()=>open('reports')}>Open work queue →</button></section>
     <div className="metrics">
       {['leads','accounts','contacts','opportunities'].map(k=>
         <button key={k} onClick={()=>open(k)}>{k}<strong>{count(k)}</strong></button>)}
     </div>
-    <article>
+    <div className="overviewGrid"><article>
       <section><div>Open pipeline<strong>{value('Open','Proposal')}</strong></div>
         <div>Won revenue<strong>{value('Won')}</strong></div></section>
       <p>Win rate · {closed ? (100*won/closed).toFixed(1)+"%" : "No closed deals"} · {won} won of {closed} closed</p>
@@ -32,6 +33,12 @@ export function Dashboard({rows,open}:{rows:Bucket[],open:(kind:string)=>void}){
         </div>
       })}
     </article>
+    <article className="support">
+      <small>SUPPORT</small><h2>Active tickets</h2>
+      <strong>{count('tickets')-count('tickets','Resolved')}</strong>
+      {['New','In progress','Waiting','Resolved'].map(s=><section key={s}><span>{s}</span><b>{count('tickets',s)}</b></section>)}
+      <button onClick={()=>open('tickets')}>View tickets</button>
+    </article></div>
     <section><b>Qualified leads ready to convert · {qualified}</b>
       <button onClick={()=>open('leads')}>View leads</button></section>
   </>

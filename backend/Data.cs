@@ -32,13 +32,14 @@ public record Edit(string Name, string? Email, string? Company, string? Stage, d
         if (string.IsNullOrWhiteSpace(Name) || Name.Length > 120 || Company?.Length > 120 ||
             Email?.Length > 254 || (!string.IsNullOrWhiteSpace(Email) && !new EmailAddressAttribute().IsValid(Email.Trim())) ||
             Amount is < 0 or > 1000000000 || decimal.Round(Amount, 2) != Amount) return false;
+        if (item.Kind == "tickets" && Stage is not ("New" or "In progress" or "Waiting" or "Resolved")) return false;
         if (item.Kind == "leads" && Stage is not ("New" or "Contacted" or "Qualified" or "Lost")) return false;
         if (item.Kind == "opportunities" && Stage is not ("Open" or "Proposal" or "Won" or "Lost")) return false;
         item.AccountId = AccountId;
         item.Name = Name.Trim();
         item.Company = Company?.Trim();
         item.Email = Email?.Trim();
-        item.Stage = item.Kind is "leads" or "opportunities" ? Stage : null;
+        item.Stage = item.Kind is "leads" or "opportunities" or "tickets" ? Stage : null;
         item.Amount = item.Kind == "opportunities" ? Amount : 0;
         item.Updated = DateTime.UtcNow;
         return true;
