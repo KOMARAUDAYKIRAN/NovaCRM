@@ -50,7 +50,7 @@ with sync_playwright() as pw:
     assert 'tickets' in report.value.path().read_text()
     click('View tickets')
     click('Edit')
-    page.get_by_label('Stage',exact=True).select_option('Resolved')
+    page.locator('select[name=stage]').select_option('Resolved')
     click('Save record')
     expect(page.get_by_text('Resolved',exact=True)).to_be_visible()
     page.locator('nav button').filter(has_text='reports').click()

@@ -119,7 +119,7 @@ function App(){
       </select></label>}
       <label>Company<input name="company" maxLength={120} defaultValue={draft.company}/></label>
       <label>Email<input type="email" name="email" maxLength={254} defaultValue={draft.email}/></label>
-      {stages[kind] && <label>Stage<select name="stage" defaultValue={draft.stage}>{stages[kind].map(s=><option key={s}>{s}</option>)}</select></label>}
+      {stages[kind] && <label>Stage<select aria-label="Stage" name="stage" defaultValue={draft.stage}>{stages[kind].map(s=><option key={s}>{s}</option>)}</select></label>}
       {kind==='opportunities' && <label>Value (INR)<input type="number" min="0" step=".01" name="amount" defaultValue={draft.amount}/></label>}
       <section><button disabled={busy}>Save record</button><button type="button" className="plain" onClick={()=>edit(undefined)}>Cancel</button></section>
     </form>}
