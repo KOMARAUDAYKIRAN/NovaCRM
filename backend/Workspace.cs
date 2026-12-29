@@ -19,6 +19,8 @@ public static class Workspace
         await db.Database.EnsureCreatedAsync();
         await using var tx = await db.Database.BeginTransactionAsync();
         await db.Database.ExecuteSqlRawAsync("""
+            CREATE TABLE IF NOT EXISTS "QueueRules" ("Owner" text NOT NULL, "Stage" text NOT NULL,
+              "Hours" integer NOT NULL, "Enabled" boolean NOT NULL, PRIMARY KEY ("Owner","Stage"));
             CREATE TABLE IF NOT EXISTS "Grants" ("RecordId" uuid NOT NULL, "Member" text NOT NULL,
               "Comment" boolean NOT NULL, PRIMARY KEY ("RecordId","Member"));
             DO $$ BEGIN

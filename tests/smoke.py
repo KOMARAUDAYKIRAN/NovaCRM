@@ -80,6 +80,9 @@ if __name__ == '__main__':
     contact = dict(name='Sam',accountId=account)
     call(b,'POST','/api/contacts',400,contact)
     cid = call(a,'POST','/api/contacts',201,contact)['id']
+    assert call(a,'GET','/api/profile/'+cid,200)['links'][0]['id']==account
+    assert call(a,'GET','/api/profile/'+account,200)['links'][0]['id']==cid
+    call(b,'GET','/api/profile/'+cid,404)
     call(a,'DELETE','/api/accounts/'+account,409)
     call(b,'POST','/api/history/'+cid,404,dict(text='Denied'))
     call(a,'POST','/api/history/'+cid,204,dict(text='Call completed'))
@@ -98,6 +101,7 @@ if __name__ == '__main__':
         assert call(viewer,'GET','/api/me',200)['canEdit'] is False
         call(viewer,'POST','/api/accounts',403,dict(name='Denied'))
         call(viewer,'POST','/api/contacts/import',403,[contact])
+        call(viewer,'PUT','/api/workflows',403,dict(stage='New',hours=8,enabled=False))
         call(viewer,'POST','/api/logout',200)
     member = call(b,'GET','/api/me',200)['memberId']
     prospect = dict(name='Jordan',email='SAM@example.org',company='Demo',stage='Qualified')
@@ -136,6 +140,15 @@ if __name__ == '__main__':
     assert any(x['kind']=='tickets' and x['count']==1 for x in ops['report'])
     assert call(b,'GET','/api/operations',200)['queue']==[]
     call(b,'GET','/api/tickets/'+tid,404)
+    rule=dict(stage='New',hours=8,enabled=False)
+    call(a,'PUT','/api/workflows',400,{**rule,'hours':0})
+    call(a,'PUT','/api/workflows',204,rule)
+    assert all(x['id']!=tid for x in call(a,'GET','/api/operations',200)['queue'])
+    assert next(x for x in call(b,'GET','/api/workflows',200) if x['stage']=='New')['enabled']
+    call(a,'PUT','/api/workflows',204,{**rule,'enabled':True})
+    assert any(x['id']==tid for x in call(a,'GET','/api/operations',200)['queue'])
+    assert next(x for x in call(a,'GET','/api/workflows',200) if x['stage']=='New')['hours']==8
+    call(build_opener(),'GET','/ready',200)
     call(a,'PUT','/api/tickets/'+tid,200,{**ticket,'stage':'Resolved'})
     assert all(x['id']!=tid for x in call(a,'GET','/api/operations',200)['queue'])
     call(a,'POST','/api/logout',200)

@@ -171,3 +171,5 @@ Phase 3 adds the sales pipeline board, contact links, CSV transfers, activity no
 Phase 4 adds [Insights and team sharing](docs/architecture.md#insights-and-team-access) with optional AI assessments. Use Team to find your member ID and History to manage access.
 
 Phase 5 adds Tickets, Reports and a [read-only Dynamics 365 preview](integrations/dataverse/README.md). See [work queue rules](docs/architecture.md#operations). Build the standalone review archive with python skills/package.py. Try the bundled CSV and compare the agent output with examples/expected.md before submitting to Agensi.
+
+Phase 6 adds chart controls, themes, customer profiles, in-app notifications and editable [workflow rules](docs/architecture.md#workspace-controls). See the [deployment checklist](docs/deployment.md) before using the production overlay.
