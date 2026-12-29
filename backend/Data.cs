@@ -12,6 +12,7 @@ public sealed class Entry
 {
     public Guid Id { get; set; } = Guid.NewGuid();
     public required string Owner { get; set; }
+    [ConcurrencyCheck]
     public required string Kind { get; set; }
     public required string Name { get; set; }
     public string? Email { get; set; }

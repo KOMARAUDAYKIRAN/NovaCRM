@@ -3,7 +3,7 @@ using System.Security.Claims;
 
 public static class Records
 {
-    static string Owner(ClaimsPrincipal user) => user.FindFirstValue(ClaimTypes.NameIdentifier)
+    internal static string Owner(ClaimsPrincipal user) => user.FindFirstValue(ClaimTypes.NameIdentifier)
         ?? throw new UnauthorizedAccessException();
 
     public static void Map(RouteGroupBuilder api)
@@ -46,7 +46,8 @@ public static class Records
                 var row = await Owned(db, user).SingleOrDefaultAsync(r => r.Id == id);
                 if (row == null) return Results.NotFound();
                 if (!input.Apply(row)) return Results.BadRequest();
-                await db.SaveChangesAsync();
+                try { await db.SaveChangesAsync(); }
+                catch (DbUpdateConcurrencyException) { return Results.Conflict(); }
                 return Results.Ok(row);
             });
             group.MapDelete("/{id:guid}", async Task<IResult> (Guid id, CrmDb db, ClaimsPrincipal user) =>

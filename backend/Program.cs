@@ -69,4 +69,5 @@ var api = app.MapGroup("/api").RequireAuthorization();
 api.MapPost("/logout", async (SignInManager<IdentityUser> signIn) => await signIn.SignOutAsync());
 api.MapGet("/me", (ClaimsPrincipal user) => new { email = user.Identity!.Name });
 Records.Map(api);
+Sales.Map(api);
 app.Run();

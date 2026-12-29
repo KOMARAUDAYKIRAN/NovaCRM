@@ -10,9 +10,14 @@ Example lead
 ```json
 {"name":"Casey","company":"Example","email":"casey@example.org","stage":"New","amount":0}
 ```
-Leads move through New, Contacted, Qualified or Lost. Opportunities allow Open, Proposal, Won or Lost with value in INR. Company is free text. No automatic conversion, team sharing or linked account relationships yet.
+Leads move through New, Contacted, Qualified or Lost. Opportunities allow Open, Proposal, Won or Lost with value in INR. Company is free text. No team sharing or linked account relationships yet.
 
 ## Next milestones
 1. Lock dependencies, add versioned migrations, account foreign keys, audit events and role policies.
-2. Add dashboard totals, transactional lead conversion, activity history and browser tests.
+2. Add activity history and browser tests.
 3. Pilot CSV import with preview and explicit confirmation. Evaluate optional connectors separately.
+
+## Sales overview
+GET /api/dashboard/summary returns counts and INR totals grouped by kind and stage for the current user, across all pages. Open pipeline includes Open and Proposal only. Won revenue is the sum of won opportunity values, not a payment ledger. Reopen the dashboard to refresh.
+
+POST /api/leads/{id}/convert with {"amount":1250.50} moves a Qualified lead into Open opportunities, retaining the same ID, name, email and company. The original lead is no longer listed. No historical snapshot or undo is provided. Validation errors return 400, unqualified leads 409, and missing, previously converted or inaccessible leads 404. The change is one conditional database update. No schema changes are required.

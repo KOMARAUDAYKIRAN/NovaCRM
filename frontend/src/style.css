@@ -12,3 +12,8 @@ form button{margin:8px 6px 0 0}article section{padding:16px 0;border-bottom:1px 
 article div{flex:1;min-width:150px}small{color:#586f84;display:block}h1 small{display:inline;font-size:18px}
 em{color:#086658;background:#e5f6ef;border-radius:20px;font-style:normal;padding:4px 12px}
 main{overflow-wrap:anywhere}@media(max-width:600px){main{padding:12px}button{font-size:13px;padding:9px}article{padding:14px}}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-bottom:20px}
+.metrics button{text-align:left;background:#fff;color:#334966;border:1px solid #dfe5ee;padding:20px;text-transform:capitalize}
+.metrics strong,article strong{display:block;color:#086658;font-size:clamp(20px,3vw,30px)}
+.breakdown{display:grid;grid-template-columns:105px 1fr auto;gap:12px;align-items:center;padding:10px 0}
+progress{width:100%;accent-color:#086658}
