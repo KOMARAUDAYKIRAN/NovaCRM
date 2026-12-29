@@ -16,6 +16,27 @@ public static class Records
                 var owner = Owner(user);
                 return db.Entries.Where(r => r.Kind == kind && r.Owner == owner);
             }
+            async Task<bool> ValidLink(Edit input, CrmDb db, ClaimsPrincipal user)
+            {
+                if (input.AccountId == null) return true;
+                var owner = Owner(user);
+                return kind == "contacts" && await db.Entries.AnyAsync(x =>
+                    x.Id == input.AccountId && x.Kind == "accounts" && x.Owner == owner);
+            }
+            group.MapPost("/import", async Task<IResult> (Edit[] inputs, CrmDb db, ClaimsPrincipal user) =>
+            {
+                if (inputs.Length is < 1 or > 500) return Results.BadRequest();
+                foreach (var input in inputs)
+                {
+                    var row = new Entry { Owner = Owner(user), Name = "", Kind = kind };
+                    if (input == null || !input.Apply(row) || !await ValidLink(input, db, user))
+                        return Results.BadRequest();
+                    db.Add(row);
+                }
+                try { await db.SaveChangesAsync(); }
+                catch (DbUpdateException) { return Results.Conflict(); }
+                return Results.Ok(new { imported = inputs.Length });
+            });
             group.MapGet("", async (CrmDb db, ClaimsPrincipal user, string? q, int? page) =>
             {
                 var rows = Owned(db, user);
@@ -36,23 +57,26 @@ public static class Records
             group.MapPost("", async Task<IResult> (Edit input, CrmDb db, ClaimsPrincipal user) =>
             {
                 var row = new Entry { Name = "", Kind = kind, Owner = Owner(user) };
-                if (!input.Apply(row)) return Results.BadRequest();
+                if (!input.Apply(row) || !await ValidLink(input, db, user)) return Results.BadRequest();
                 db.Add(row);
-                await db.SaveChangesAsync();
+                try { await db.SaveChangesAsync(); }
+                catch (DbUpdateException) { return Results.Conflict(); }
                 return Results.Created($"/api/{kind}/{row.Id}", row);
             });
             group.MapPut("/{id:guid}", async Task<IResult> (Guid id, Edit input, CrmDb db, ClaimsPrincipal user) =>
             {
                 var row = await Owned(db, user).SingleOrDefaultAsync(r => r.Id == id);
                 if (row == null) return Results.NotFound();
-                if (!input.Apply(row)) return Results.BadRequest();
+                if (!input.Apply(row) || !await ValidLink(input, db, user)) return Results.BadRequest();
                 try { await db.SaveChangesAsync(); }
-                catch (DbUpdateConcurrencyException) { return Results.Conflict(); }
+                catch (DbUpdateException) { return Results.Conflict(); }
                 return Results.Ok(row);
             });
             group.MapDelete("/{id:guid}", async Task<IResult> (Guid id, CrmDb db, ClaimsPrincipal user) =>
             {
-                var count = await Owned(db, user).Where(r => r.Id == id).ExecuteDeleteAsync();
+                int count;
+                try { count = await Owned(db, user).Where(r => r.Id == id).ExecuteDeleteAsync(); }
+                catch (Npgsql.PostgresException ex) when (ex.SqlState == "23503") { return Results.Conflict(); }
                 return count == 0 ? Results.NotFound() : Results.NoContent();
             });
         }

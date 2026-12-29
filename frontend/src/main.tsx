@@ -1,18 +1,19 @@
 import React, { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import './style.css'
+import {Board,History,Transfer,allRows} from './Workspace'
 import { Dashboard, type Bucket } from './Dashboard'
 
 const kinds = ['leads','accounts','contacts','opportunities']
 const stages: Record<string,string[]> = {
   leads:['New','Contacted','Qualified','Lost'], opportunities:['Open','Proposal','Won','Lost']
 }
-type Row = {id?:string,name:string,email:string,company:string,stage:string,amount:number}
-async function request(path:string, method='GET', data?:unknown) {
+export type Row = {accountId?:string|null,id?:string,name:string,email:string,company:string,stage:string,amount:number}
+export async function request(path:string, method='GET', data?:unknown) {
   const res = await fetch('/api/'+path,{method,headers:{'Content-Type':'application/json','X-Nova':'1'},body:JSON.stringify(data)})
   if (!res.ok) {
     if (res.status===401 && !['login','me'].includes(path)) location.reload()
-    throw Error(res.status===429?'Too many attempts. Try again in a minute.':
+    throw Error(res.status===409?'Conflict. Unlink contacts before deleting an account, or refresh and retry.':res.status===429?'Too many attempts. Try again in a minute.':
       path==='register'?'Check your password and email, or try signing in.':
       path==='login'?'Sign-in failed. Check your credentials or try again later.':'Request failed. Check the fields and try again.')
   }
@@ -21,15 +22,24 @@ async function request(path:string, method='GET', data?:unknown) {
 function App(){
   const [user,setUser]=useState(''), [register,toggle]=useState(false), [error,warn]=useState('')
   const [kind,select]=useState('dashboard'), [q,search]=useState(''), [page,go]=useState(1)
+  const [write,allow]=useState(false),[accounts,link]=useState<Row[]>([])
+  const [timeline,inspect]=useState<Row>()
+  function session(x:{email:string,canEdit:boolean}){allow(x.canEdit);setUser(x.email)}
   const [summary,setSummary]=useState<Bucket[]>()
   const [result,show]=useState<{total:number,items:Row[]}>(), [version,refresh]=useState(0)
   const [draft,edit]=useState<Row>(), [busy,lock]=useState(false)
-  useEffect(()=>{ request('me').then(x=>setUser(x.email)).catch(()=>{}) },[])
+  useEffect(()=>{ request('me').then(session).catch(()=>{}) },[])
   useEffect(()=>{
     if(!user) return
     let current=true
     show(undefined)
     setSummary(undefined)
+    if(kind==='activity')return
+    if(kind==='contacts')allRows('accounts').then(a=>{if(current)link(a)}).catch(e=>{if(current)warn(e.message)})
+    if(kind==='pipeline'){
+      allRows('opportunities').then(items=>{if(current)show({items,total:items.length})}).catch(e=>{if(current)warn(e.message)})
+      return ()=>{current=false}
+    }
     if(kind==='dashboard'){
       request('dashboard/summary').then(data=>{if(current)setSummary(data)}).catch(e=>{if(current)warn(e.message)})
       return ()=>{current=false}
@@ -45,7 +55,7 @@ function App(){
     try{await fn()}catch(e){warn(String(e))}finally{lock(false)}
   }
   function openModule(k:string){
-    select(k);search('');go(1);edit(undefined);warn('');show(undefined);setSummary(undefined);refresh(v=>v+1)
+    inspect(undefined);select(k);search('');go(1);edit(undefined);warn('');show(undefined);setSummary(undefined);refresh(v=>v+1)
   }
   function convert(r:Row){
     const raw=prompt('Move '+r.name+' from leads to open opportunities? Enter its INR value to confirm.','0')
@@ -65,7 +75,7 @@ function App(){
       const data=Object.fromEntries(new FormData(e.currentTarget))
       run(async()=>{
         if(register){await request('register','POST',data);toggle(false)}
-        await request('login','POST',data);setUser(String(data.email))
+        await request('login','POST',data);session(await request('me'))
       })
     }}>
       <h2>{register?'Create an account':'Sign in'}</h2>
@@ -76,22 +86,33 @@ function App(){
       <button type="button" className="plain" onClick={()=>{toggle(!register);warn('')}}>{register?'Back to sign in':'Create account'}</button>
     </form></main>
   return <main>
-    <header><strong>✦ NovaCRM</strong><span>{user}</span><button className="plain" onClick={()=>run(async()=>{await request('logout','POST');location.reload()})}>Sign out</button></header>
-    <nav>{['dashboard',...kinds].map(k=><button key={k} className={kind===k?'':'plain'} disabled={busy} onClick={()=>openModule(k)}>{k}</button>)}</nav>
+    <header><strong>✦ NovaCRM</strong><span>{user} · {write?'Editor':'Viewer'}</span><button className="plain" onClick={()=>run(async()=>{await request('logout','POST');location.reload()})}>Sign out</button></header>
+    <nav>{['dashboard',...kinds,'pipeline','activity'].map(k=><button key={k} className={kind===k?'':'plain'} disabled={busy} onClick={()=>openModule(k)}>{k}</button>)}</nav>
     {alert}
-    {kind==='dashboard' ? (summary ? <Dashboard rows={summary} open={openModule}/> : !error && <p>Loading overview…</p>) : <>
+    {kind==='activity' ? <><h1>Recent activity</h1><History write={write}/></> :
+    kind==='pipeline' ? <><h1>Sales pipeline</h1>{result && <Board rows={result.items} write={write && !busy} move={(r,stage)=>run(async()=>{
+      await request('opportunities/'+r.id,'PUT',{...r,stage})
+      refresh(v=>v+1)
+    })}/>}</> :
+    kind==='dashboard' ? (summary ? <Dashboard rows={summary} open={openModule}/> : !error && <p>Loading overview…</p>) : <>
     <section><h1>{kind} <small>{result?.total}</small></h1>
-    <button onClick={()=>edit({name:'',company:'',email:'',stage:stages[kind]?.[0]||'',amount:0})}>+ Add record</button></section>
+    {write && <button onClick={()=>{inspect(undefined);edit({name:'',company:'',email:'',stage:stages[kind]?.[0]||'',amount:0})}}>+ Add record</button>}</section>
+    <Transfer key={kind} kind={kind} q={q} write={write} refresh={()=>{search('');go(1);refresh(v=>v+1)}}/>
+    {timeline && <><section><h2>{timeline.name}</h2><button onClick={()=>inspect(undefined)}>Close</button></section>
+      <History key={timeline.id} id={timeline.id} write={write}/></>}
     {draft && <form key={draft.id||'new'} onSubmit={e=>{
       e.preventDefault()
       const data=Object.fromEntries(new FormData(e.currentTarget))
       run(async()=>{
-        await request(kind+(draft.id?'/'+draft.id:''),draft.id?'PUT':'POST',{...data,amount:Number(data.amount||0)})
+        await request(kind+(draft.id?'/'+draft.id:''),draft.id?'PUT':'POST',{...data,accountId:data.accountId||null,amount:Number(data.amount||0)})
         edit(undefined);search('');go(1);refresh(v=>v+1)
       })
     }}>
       <h2>{draft.id?'Edit record':'New record'}</h2>
       <label>Name<input name="name" required maxLength={120} defaultValue={draft.name}/></label>
+      {kind==='contacts' && <label>Linked account<select key={accounts.length} name="accountId" defaultValue={draft.accountId||''}>
+        <option value="">Unlinked</option>{accounts.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}
+      </select></label>}
       <label>Company<input name="company" maxLength={120} defaultValue={draft.company}/></label>
       <label>Email<input type="email" name="email" maxLength={254} defaultValue={draft.email}/></label>
       {stages[kind] && <label>Stage<select name="stage" defaultValue={draft.stage}>{stages[kind].map(s=><option key={s}>{s}</option>)}</select></label>}
@@ -101,13 +122,14 @@ function App(){
     <input type="search" aria-label="Search records" placeholder="Search name, company or email" value={q} onChange={e=>{search(e.target.value);go(1)}}/>
     <article>{!result ? (error?'Unable to load records':'Loading…') : !result.items.length ? (q?'No matching records':'No records yet. Add your first record above.') :
       result.items.map(r=><section key={r.id}>
-        <div><b>{r.name}</b><small>{[r.company,r.email].filter(Boolean).join(' · ')}</small></div>
+        <div><b>{r.name}</b><small>{[accounts.find(a=>a.id===r.accountId)?.name,r.company,r.email].filter(Boolean).join(' · ')}</small></div>
         {r.stage && <em>{r.stage}</em>}{kind==='opportunities' && <b>₹{r.amount.toLocaleString('en-IN')}</b>}
-        {kind==='leads' && r.stage==='Qualified' && <button disabled={busy} onClick={()=>convert(r)}>Convert</button>}
-        <button className="plain" onClick={()=>edit(r)}>Edit</button>
+        <button className="plain" onClick={()=>{edit(undefined);inspect(r);window.scrollTo(0,0)}}>History</button>
+        {write && <>{kind==='leads' && r.stage==='Qualified' && <button disabled={busy} onClick={()=>convert(r)}>Convert</button>}
+        <button className="plain" onClick={()=>{inspect(undefined);edit(r);window.scrollTo(0,0)}}>Edit</button>
         <button className="danger" disabled={busy} onClick={()=>{if(confirm('Delete '+r.name+'?'))run(async()=>{
-          await request(kind+'/'+r.id,'DELETE');edit(undefined);refresh(v=>v+1)
-        })}}>Delete</button>
+          await request(kind+'/'+r.id,'DELETE');inspect(undefined);edit(undefined);refresh(v=>v+1)
+        })}}>Delete</button></>}
       </section>)}</article>
     {result && result.total>25 && <section><button disabled={page===1} onClick={()=>go(page-1)}>Previous</button>{page}<button disabled={page*25>=result.total} onClick={()=>go(page+1)}>Next</button></section>}
     </>}

@@ -21,3 +21,12 @@ Leads move through New, Contacted, Qualified or Lost. Opportunities allow Open, 
 GET /api/dashboard/summary returns counts and INR totals grouped by kind and stage for the current user, across all pages. Open pipeline includes Open and Proposal only. Won revenue is the sum of won opportunity values, not a payment ledger. Reopen the dashboard to refresh.
 
 POST /api/leads/{id}/convert with {"amount":1250.50} moves a Qualified lead into Open opportunities, retaining the same ID, name, email and company. The original lead is no longer listed. No historical snapshot or undo is provided. Validation errors return 400, unqualified leads 409, and missing, previously converted or inaccessible leads 404. The change is one conditional database update. No schema changes are required.
+
+## Sales workspace
+Set CRM_VIEWERS in .env to comma-separated login emails, then recreate the app container. These accounts may read and export only their own records. Others are Editors of their own data. This is a local development restriction, not shared team membership. Open registration allows separate accounts. No user can grant themselves access to another user's records.
+
+Contacts accept an optional accountId belonging to the same user. Unlink contacts before deleting their account. The Pipeline view groups all opportunities and uses stage selectors. Reopen to pick up concurrent changes.
+
+GET /api/history optionally accepts recordId and returns the latest 100 user events. POST /api/history/{id} accepts a text note up to 500 characters. Database triggers record creates, conversions, edits and deletes from this upgrade onward. Names and notes persist after deletion. This log is not tamper-proof. Use fictional data.
+
+Export downloads all filtered pages. Import expects a UTF-8 CSV with name and optional email, company, stage, amount and accountId columns. Include a valid stage for leads and opportunities. Linked IDs must exist in your account. Imports create new records including duplicates, up to 500 rows per batch. The browser limits files to 1 MB. POST /api/{kind}/import accepts a JSON array and commits the batch together. Formula-like values may be prefixed on export.
