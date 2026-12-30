@@ -1,5 +1,9 @@
 # NovaCRM
 
+[Try the sales pipeline demo](https://komaraudaykiran.github.io/NovaCRM/)
+
+This standalone browser example uses fictional data and resets on refresh. Run the full project locally for the API, database and optional Dataverse integration.
+
 NovaCRM helps small teams manage customers, sales opportunities and support tickets in one workspace. It is an MIT-licensed development project maintained by **Komara Uday Kiran**.
 
 [Contributor guide](CONTRIBUTING.md) · [Find a task](docs/contributor-backlog.md) · [Architecture and API](docs/architecture.md) · [Security](SECURITY.md)
