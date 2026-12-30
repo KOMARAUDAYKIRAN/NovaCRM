@@ -1,7 +1,0 @@
-*
-!backend/
-!frontend/
-**/node_modules
-**/bin
-**/obj
-**/.env*
